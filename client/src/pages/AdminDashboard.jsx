@@ -51,7 +51,7 @@ const emptyAmenityForm = {
     icon: ''
 };
 
-const apiUrl = 'http://localhost:5000/api';
+const apiUrl = import.meta.env.VITE_API_URL;
 
 const normalizeAmenities = (value) => {
     if (Array.isArray(value)) return value.map((item) => item.trim()).filter(Boolean);
