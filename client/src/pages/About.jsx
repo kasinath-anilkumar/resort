@@ -4,12 +4,12 @@ import React from 'react';
 
 const About = () => {
     return (
-        <div className="min-h-screen pt-32 pb-20 bg-water-light">
+        <div className="min-h-screen pt-32 pb-20 bg-[#002a17]">
             <div className="container mx-auto px-6">
                 <div className="max-w-4xl mx-auto text-center mb-20">
-                    <span className="text-beige uppercase tracking-[0.3em] text-xs font-bold mb-4 block">Our Legacy</span>
-                    <h1 className="text-4xl md:text-7xl font-serif mb-8 leading-tight">A Journey Through <br /> <span className="text-beige italic">Pure Elegance</span></h1>
-                    <p className="text-lg md:text-xl text-slate-600 leading-relaxed font-light">
+                    <span className="text-white uppercase tracking-[0.3em] text-xs font-bold mb-4 block">Our Legacy</span>
+                    <h1 className="text-[#0c5f05] text-4xl md:text-7xl font-serif mb-8 leading-tight">A Journey Through <br /> <span className="text-white italic">Pure Elegance</span></h1>
+                    <p className="text-lg md:text-xl text-white leading-relaxed font-light">
                         Founded on the principles of unparalleled luxury and soulful hospitality, Grand Horizon has been a sanctuary for world travelers for over three decades. Our commitment to excellence is woven into every detail of your stay.
                     </p>
                 </div>

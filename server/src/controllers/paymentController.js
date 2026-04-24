@@ -199,4 +199,28 @@ const processRefund = async (req, res) => {
     }
 };
 
-module.exports = { createRazorpayOrder, verifyRazorpayPayment, processRefund };
+const getMyPaymentHistory = async (req, res) => {
+    try {
+        const bookings = await Booking.find({ 
+            user: req.user._id,
+            paymentStatus: { $in: ['Completed', 'Refunded'] }
+        }).populate('room', 'name').sort({ createdAt: -1 });
+
+        const paymentHistory = bookings.map(booking => ({
+            id: booking._id,
+            bookingId: booking._id,
+            amount: booking.totalPrice,
+            date: booking.createdAt,
+            status: booking.paymentStatus,
+            roomName: booking.room?.name || 'Room',
+            checkInDate: booking.checkInDate,
+            checkOutDate: booking.checkOutDate
+        }));
+
+        res.json(paymentHistory);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+module.exports = { createRazorpayOrder, verifyRazorpayPayment, processRefund, getMyPaymentHistory };

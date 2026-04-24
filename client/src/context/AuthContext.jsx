@@ -1,5 +1,5 @@
-import React, { createContext, useState, useEffect } from 'react';
-import axios from 'axios';
+import { createContext, useState } from 'react';
+import API from '../api';
 
 export const AuthContext = createContext();
 
@@ -10,7 +10,7 @@ export const AuthProvider = ({ children }) => {
     const login = async (email, password) => {
         setLoading(true);
         try {
-            const { data } = await axios.post('http://localhost:5000/api/users/login', { email, password });
+            const { data } = await API.post('/users/login', { email, password });
             setUser(data);
             localStorage.setItem('userInfo', JSON.stringify(data));
             setLoading(false);
@@ -24,7 +24,7 @@ export const AuthProvider = ({ children }) => {
     const register = async (name, email, password) => {
         setLoading(true);
         try {
-            const { data } = await axios.post('http://localhost:5000/api/users', { name, email, password });
+            const { data } = await API.post('/users', { name, email, password });
             setUser(data);
             localStorage.setItem('userInfo', JSON.stringify(data));
             setLoading(false);

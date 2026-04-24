@@ -1,9 +1,12 @@
-import axios from 'axios';
+import { AnimatePresence, motion } from 'framer-motion';
 import {
     ArrowLeft,
     BedDouble,
     Calendar,
     Check,
+    ChevronLeft,
+    ChevronRight,
+    Clock,
     Coffee,
     Heart,
     Loader2,
@@ -17,20 +20,14 @@ import {
     Users,
     Wifi,
     Wind,
-    X,
-    ChevronLeft,
-    ChevronRight,
-    ChevronDown,
-    ChevronUp,
-    Clock,
-    Baby
+    X
 } from 'lucide-react';
-import { motion, AnimatePresence } from 'framer-motion';
 import { useContext, useEffect, useMemo, useState } from 'react';
 import DatePicker from 'react-datepicker';
 import 'react-datepicker/dist/react-datepicker.css';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import API from '../api';
 import { AuthContext } from '../context/AuthContext';
 
 const fallbackImage = 'https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=1600&q=80';
@@ -283,17 +280,17 @@ const RoomDetails = () => {
         const fetchRoom = async () => {
             setLoading(true);
             try {
-                const { data } = await axios.get(`http://localhost:5000/api/rooms/${id}`);
+                const { data } = await API.get(`/rooms/${id}`);
                 setRoom(data);
                 setSelectedImage(data.images?.[0] || fallbackImage);
 
-                const { data: allRooms } = await axios.get('http://localhost:5000/api/rooms');
+                const { data: allRooms } = await API.get('/rooms');
                 setRelatedRooms(allRooms.filter((item) => item._id !== id && item.type === data.type).slice(0, 3));
 
-                const { data: types } = await axios.get('http://localhost:5000/api/room-types');
+                const { data: types } = await API.get('/room-types');
                 setRoomTypes(types);
                 
-                const { data: settings } = await axios.get('http://localhost:5000/api/settings');
+                const { data: settings } = await API.get('/settings');
                 setResortSettings(settings);
             } catch (error) {
                 console.error('Error fetching room:', error);
@@ -308,7 +305,7 @@ const RoomDetails = () => {
     useEffect(() => {
         const fetchReviews = async () => {
             try {
-                const { data } = await axios.get(`http://localhost:5000/api/reviews/room/${id}`);
+                const { data } = await API.get(`/reviews/room/${id}`);
                 setReviews(data);
             } catch (error) {
                 console.error('Error fetching reviews:', error);
@@ -327,7 +324,7 @@ const RoomDetails = () => {
 
             setAvailabilityLoading(true);
             try {
-                const { data } = await axios.post('http://localhost:5000/api/bookings/availability', {
+                const { data } = await API.post('/bookings/availability', {
                     room: id,
                     checkInDate: checkIn,
                     checkOutDate: checkOut,
@@ -385,7 +382,7 @@ const RoomDetails = () => {
         try {
             const isPayAtProperty = paymentMethod === 'property' && resortSettings.payAtProperty;
 
-            const { data } = await axios.post('http://localhost:5000/api/bookings', {
+            const { data } = await API.post('/bookings', {
                 room: id,
                 checkInDate: checkIn,
                 checkOutDate: checkOut,
@@ -408,7 +405,7 @@ const RoomDetails = () => {
             toast.success('Room booked! Redirecting to payment...');
             await loadRazorpayCheckout();
 
-            const { data: order } = await axios.post('http://localhost:5000/api/payments/create-order', {
+            const { data: order } = await API.post('/payments/create-order', {
                 bookingId: data._id
             }, {
                 headers: { Authorization: `Bearer ${user.token}` }
@@ -433,7 +430,7 @@ const RoomDetails = () => {
                 },
                 handler: async (response) => {
                     try {
-                        await axios.post('http://localhost:5000/api/payments/verify', {
+                        await API.post('/payments/verify', {
                             bookingId: data._id,
                             razorpay_order_id: response.razorpay_order_id,
                             razorpay_payment_id: response.razorpay_payment_id,

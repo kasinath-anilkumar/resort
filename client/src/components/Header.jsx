@@ -27,6 +27,7 @@ const Header = () => {
     const navLinks = [
         { name: 'Home', path: '/' },
         { name: 'Rooms', path: '/rooms' },
+        { name: 'Packages', path: '/packages' },
         { name: 'About', path: '/about' },
         { name: 'Contact', path: '/contact' },
     ];
@@ -43,11 +44,12 @@ const Header = () => {
                 {/* Logo */}
                 <div>
                     <Link to="/">
-                        <img
+                        {/* <img
                             src={logo}
                             alt="logo"
                             className="h-20  object-contain transition-all duration-300"
-                        />  
+                        />   */}
+                        <h1 className={`text-4xl font-bold ${isScrolled ? 'text-[#134941]' : 'text-white'}`}>Vezhambal</h1>
                     </Link>
                 </div>
 
@@ -59,8 +61,8 @@ const Header = () => {
                             to={link.path}
                             className={`text-sm uppercase tracking-widest transition-colors ${
                                 isScrolled
-                                    ? 'text-black hover:text-[#D4AF37]'
-                                    : 'text-gray-300 hover:text-[#D4AF37]'
+                                    ? 'text-black hover:text-[#134941]'
+                                    : 'text-gray-300 hover:text-slate-400'
                             }`}
                         >
                             {link.name}
@@ -95,10 +97,10 @@ const Header = () => {
                         </div>
                     ) : (
                         <Link
-                            to="/rooms"
-                            className="btn-beige !py-2 !px-6 text-xs"
+                            to="/login"
+                            className={`bg-[#1b6b5f] !py-2 !px-6 text-xs rounded ${isScrolled ? 'text-white' : 'text-white'}`}
                         >
-                            Book Now
+                            Login/Register
                         </Link>
                     )}
                 </nav>

@@ -22,6 +22,8 @@ const roomTypeRoutes = require('./routes/roomTypeRoutes');
 const amenityRoutes = require('./routes/amenityRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
 const settingsRoutes = require('./routes/settingsRoutes');
+const notificationRoutes = require('./routes/notificationRoutes');
+const packageRoutes = require('./routes/packageRoutes');
 
 app.use('/api/users', userRoutes);
 app.use('/api/rooms', roomRoutes);
@@ -33,6 +35,8 @@ app.use('/api/payments', paymentRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/upload', uploadRoutes);
 app.use('/api/settings', settingsRoutes);
+app.use('/api/notifications', notificationRoutes);
+app.use('/api/packages', packageRoutes);
 
 app.get('/', (req, res) => {
     res.send('Luxury Resort API is running...');

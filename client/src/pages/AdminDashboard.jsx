@@ -7,6 +7,7 @@ import {
     ImagePlus,
     LayoutDashboard,
     Loader2,
+    Package,
     Settings,
     Star,
     Trash2,
@@ -51,6 +52,19 @@ const emptyAmenityForm = {
     icon: ''
 };
 
+const emptyPackageForm = {
+    name: '',
+    description: '',
+    price: 0,
+    duration: '',
+    image: 'https://images.unsplash.com/photo-1571003123894-1f0594d2b5d9?auto=format&fit=crop&w=1000&q=80',
+    highlights: [],
+    amenities: [],
+    capacity: 1,
+    availability: true,
+    discount: 0
+};
+
 const apiUrl = import.meta.env.VITE_API_URL;
 
 const normalizeAmenities = (value) => {
@@ -68,6 +82,7 @@ const AdminDashboard = () => {
     const [bookings, setBookings] = useState([]);
     const [users, setUsers] = useState([]);
     const [reviews, setReviews] = useState([]);
+    const [packages, setPackages] = useState([]);
     const [loading, setLoading] = useState(true);
     const [uploadingMain, setUploadingMain] = useState(false);
     const [uploadingMorningLight, setUploadingMorningLight] = useState(false);
@@ -79,6 +94,8 @@ const AdminDashboard = () => {
     const [roomForm, setRoomForm] = useState(emptyRoomForm);
     const [typeForm, setTypeForm] = useState(emptyCategoryForm);
     const [amenityForm, setAmenityForm] = useState(emptyAmenityForm);
+    const [editingPackage, setEditingPackage] = useState(null);
+    const [packageForm, setPackageForm] = useState(emptyPackageForm);
     const [resortSettings, setResortSettings] = useState({
         gstPercent: 0, serviceCharge: 0, cleaningFee: 0, childPrice: 0,
         weekendMarkupPercent: 0, minStayNights: 1, maxStayNights: 30, earlyCheckInFee: 0, lateCheckOutFee: 0,
@@ -124,15 +141,17 @@ const AdminDashboard = () => {
         setLoading(true);
         try {
             // Public endpoints (no auth required)
-            const [roomsRes, typesRes, amenitiesRes] = await Promise.all([
+            const [roomsRes, typesRes, amenitiesRes, packagesRes] = await Promise.all([
                 axios.get(`${apiUrl}/rooms`),
                 axios.get(`${apiUrl}/room-types`),
-                axios.get(`${apiUrl}/amenities`)
+                axios.get(`${apiUrl}/amenities`),
+                axios.get(`${apiUrl}/packages`)
             ]);
 
             setRooms(roomsRes.data);
             setRoomTypes(typesRes.data);
             setAmenities(amenitiesRes.data);
+            setPackages(packagesRes.data);
 
             // Admin-only endpoints (require auth)
             try {
@@ -605,6 +624,36 @@ const AdminDashboard = () => {
         }
     };
 
+    const handlePackageSubmit = async (e) => {
+        e.preventDefault();
+        try {
+            if (editingPackage) {
+                await axios.put(`${apiUrl}/packages/${editingPackage._id}`, packageForm, authConfig);
+                toast.success('Package updated successfully');
+            } else {
+                await axios.post(`${apiUrl}/packages`, packageForm, authConfig);
+                toast.success('Package created successfully');
+            }
+            fetchAdminData();
+            setEditingPackage(null);
+            setPackageForm({ ...emptyPackageForm });
+        } catch (error) {
+            toast.error('Failed to save package');
+            console.error('Package error:', error);
+        }
+    };
+
+    const handleDeletePackage = async (packageId) => {
+        if (!window.confirm('Are you sure you want to delete this package?')) return;
+        try {
+            await axios.delete(`${apiUrl}/packages/${packageId}`, authConfig);
+            toast.success('Package deleted successfully');
+            fetchAdminData();
+        } catch (error) {
+            toast.error('Failed to delete package');
+        }
+    };
+
     const toggleAmenity = (amenity) => {
         setRoomForm((prev) => ({
             ...prev,
@@ -627,6 +676,7 @@ const AdminDashboard = () => {
         { id: 'Room Inventory', icon: BedDouble },
         { id: 'Room Management', icon: Check },
         { id: 'Bookings', icon: CalendarCheck },
+        { id: 'Packages', icon: Package },
         { id: 'Users', icon: Users },
         { id: 'Reviews', icon: Star },
         { id: 'Settings', icon: Settings }
@@ -1011,6 +1061,130 @@ const AdminDashboard = () => {
                                     ))}
                                 </div>
                             </Panel>
+                        )}
+
+                        {activeTab === 'Packages' && (
+                            <div className="flex flex-col gap-8">
+                                <Panel title={editingPackage ? 'Edit Package' : 'Create New Package'} subtitle="Add and manage resort packages.">
+                                    <form onSubmit={handlePackageSubmit} className="space-y-4">
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                            <FormField
+                                                label="Package Name"
+                                                value={packageForm.name}
+                                                onChange={(value) => setPackageForm({ ...packageForm, name: value })}
+                                                required
+                                            />
+                                            <FormField
+                                                label="Price ($)"
+                                                type="number"
+                                                value={packageForm.price}
+                                                onChange={(value) => setPackageForm({ ...packageForm, price: Number(value) })}
+                                                required
+                                            />
+                                        </div>
+
+                                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                                            <FormField
+                                                label="Duration"
+                                                placeholder="e.g. 3 days, 1 week"
+                                                value={packageForm.duration}
+                                                onChange={(value) => setPackageForm({ ...packageForm, duration: value })}
+                                                required
+                                            />
+                                            <FormField
+                                                label="Capacity (Guests)"
+                                                type="number"
+                                                value={packageForm.capacity}
+                                                onChange={(value) => setPackageForm({ ...packageForm, capacity: Number(value) })}
+                                            />
+                                            <FormField
+                                                label="Discount (%)"
+                                                type="number"
+                                                value={packageForm.discount}
+                                                onChange={(value) => setPackageForm({ ...packageForm, discount: Number(value) })}
+                                                min="0"
+                                                max="100"
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="mb-2 block text-xs font-bold uppercase text-slate-500">Description</label>
+                                            <textarea
+                                                value={packageForm.description}
+                                                onChange={(e) => setPackageForm({ ...packageForm, description: e.target.value })}
+                                                className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-[#1b6b5f]"
+                                                rows="3"
+                                                required
+                                            />
+                                        </div>
+
+                                        <div>
+                                            <label className="mb-2 block text-xs font-bold uppercase text-slate-500">Image URL</label>
+                                            <input
+                                                type="url"
+                                                value={packageForm.image}
+                                                onChange={(e) => setPackageForm({ ...packageForm, image: e.target.value })}
+                                                className="w-full rounded-lg border border-slate-300 bg-white px-4 py-3 text-sm outline-none focus:border-[#1b6b5f]"
+                                            />
+                                        </div>
+
+                                        <div className="flex gap-4">
+                                            <button
+                                                type="submit"
+                                                className="rounded-lg bg-[#1b6b5f] px-6 py-3 text-sm font-bold text-white hover:bg-[#15564d] transition"
+                                            >
+                                                {editingPackage ? 'Update Package' : 'Create Package'}
+                                            </button>
+                                            {editingPackage && (
+                                                <button
+                                                    type="button"
+                                                    onClick={() => {
+                                                        setEditingPackage(null);
+                                                        setPackageForm({ ...emptyPackageForm });
+                                                    }}
+                                                    className="rounded-lg border border-slate-300 px-6 py-3 text-sm font-bold text-slate-600 hover:bg-slate-50 transition"
+                                                >
+                                                    Cancel
+                                                </button>
+                                            )}
+                                        </div>
+                                    </form>
+                                </Panel>
+
+                                <Panel title="All Packages" subtitle="View, edit, and manage packages.">
+                                    <div className="space-y-4">
+                                        {packages.length === 0 ? (
+                                            <p className="text-slate-500">No packages created yet.</p>
+                                        ) : (
+                                            packages.map((pkg) => (
+                                                <div key={pkg._id} className="flex items-center justify-between bg-slate-50 p-4 rounded-lg border border-slate-200">
+                                                    <div>
+                                                        <h4 className="font-semibold text-slate-900">{pkg.name}</h4>
+                                                        <p className="text-sm text-slate-600">${pkg.price} - {pkg.duration}</p>
+                                                    </div>
+                                                    <div className="flex gap-2">
+                                                        <button
+                                                            onClick={() => {
+                                                                setEditingPackage(pkg);
+                                                                setPackageForm(pkg);
+                                                            }}
+                                                            className="rounded-lg bg-[#1b6b5f] text-white p-2 hover:bg-[#15564d] transition"
+                                                        >
+                                                            <Edit size={16} />
+                                                        </button>
+                                                        <button
+                                                            onClick={() => handleDeletePackage(pkg._id)}
+                                                            className="rounded-lg bg-red-500 text-white p-2 hover:bg-red-600 transition"
+                                                        >
+                                                            <Trash2 size={16} />
+                                                        </button>
+                                                    </div>
+                                                </div>
+                                            ))
+                                        )}
+                                    </div>
+                                </Panel>
+                            </div>
                         )}
 
                         {activeTab === 'Settings' && (

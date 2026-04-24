@@ -67,7 +67,36 @@ const getUserProfile = async (req, res) => {
             name: user.name,
             email: user.email,
             isAdmin: user.isAdmin,
+            avatar: user.avatar,
             wishlist: user.wishlist
+        });
+    } else {
+        res.status(404).json({ message: 'User not found' });
+    }
+};
+
+// @desc    Update user profile
+// @route   PUT /api/users/profile
+// @access  Private
+const updateUserProfile = async (req, res) => {
+    const user = await User.findById(req.user._id);
+    if (user) {
+        user.name = req.body.name || user.name;
+        user.email = req.body.email || user.email;
+        user.avatar = req.body.avatar || user.avatar;
+
+        if (req.body.password) {
+            user.password = req.body.password;
+        }
+
+        const updatedUser = await user.save();
+        res.json({
+            _id: updatedUser._id,
+            name: updatedUser.name,
+            email: updatedUser.email,
+            isAdmin: updatedUser.isAdmin,
+            avatar: updatedUser.avatar,
+            token: generateToken(updatedUser._id)
         });
     } else {
         res.status(404).json({ message: 'User not found' });
@@ -107,4 +136,47 @@ const deleteUser = async (req, res) => {
     }
 };
 
-module.exports = { authUser, registerUser, getUserProfile, getUsers, deleteUser };
+// @desc    Toggle room in wishlist
+// @route   PUT /api/users/wishlist/:roomId
+// @access  Private
+const toggleWishlist = async (req, res) => {
+    try {
+        const user = await User.findById(req.user._id);
+        const roomId = req.params.roomId;
+
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+
+        const wishlistIndex = user.wishlist.indexOf(roomId);
+        if (wishlistIndex > -1) {
+            // Remove from wishlist
+            user.wishlist.splice(wishlistIndex, 1);
+        } else {
+            // Add to wishlist
+            user.wishlist.push(roomId);
+        }
+
+        await user.save();
+        res.json({ wishlist: user.wishlist });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// @desc    Get user wishlist
+// @route   GET /api/users/:id/wishlist
+// @access  Private
+const getUserWishlist = async (req, res) => {
+    try {
+        const user = await User.findById(req.params.id).populate('wishlist');
+        if (!user) {
+            return res.status(404).json({ message: 'User not found' });
+        }
+        res.json(user.wishlist);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+module.exports = { authUser, registerUser, getUserProfile, updateUserProfile, getUsers, deleteUser, toggleWishlist, getUserWishlist };

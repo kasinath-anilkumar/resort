@@ -1,4 +1,3 @@
-import axios from 'axios';
 import { AnimatePresence, motion } from 'framer-motion';
 import {
     Bell,
@@ -19,9 +18,9 @@ import {
 import { useContext, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import API from '../api';
 import { AuthContext } from '../context/AuthContext';
 
-const apiUrl = 'http://localhost:5000/api';
 
 // Tab Icons
 const TAB_CONFIG = {
@@ -86,10 +85,6 @@ const UserDashboard = () => {
         emailSubscription: true
     });
 
-    const authConfig = useMemo(() => ({
-        headers: { Authorization: `Bearer ${user?.token}` }
-    }), [user?.token]);
-
     // Fetch all data on mount
     useEffect(() => {
         if (!user) {
@@ -103,11 +98,11 @@ const UserDashboard = () => {
         setLoading(true);
         try {
             const [bookingsRes, wishlistRes, reviewsRes, paymentsRes, notificationsRes] = await Promise.all([
-                axios.get(`${apiUrl}/bookings/mybookings`, authConfig).catch(() => ({ data: [] })),
-                axios.get(`${apiUrl}/users/${user?._id}/wishlist`, authConfig).catch(() => ({ data: [] })),
-                axios.get(`${apiUrl}/reviews/myreviews`, authConfig).catch(() => ({ data: [] })),
-                axios.get(`${apiUrl}/payments/myhistory`, authConfig).catch(() => ({ data: [] })),
-                axios.get(`${apiUrl}/notifications`, authConfig).catch(() => ({ data: [] }))
+                API.get(`/bookings/mybookings`).catch(() => ({ data: [] })),
+                API.get(`/users/${user?._id}/wishlist`).catch(() => ({ data: [] })),
+                API.get(`/reviews/myreviews`).catch(() => ({ data: [] })),
+                API.get(`/payments/myhistory`).catch(() => ({ data: [] })),
+                API.get(`/notifications`).catch(() => ({ data: [] }))
             ]);
 
             setBookings(bookingsRes.data || []);
@@ -145,7 +140,7 @@ const UserDashboard = () => {
     const handleUpdateProfile = async () => {
         try {
             setLoading(true);
-            await axios.put(`${apiUrl}/users/profile`, profileForm, authConfig);
+            await API.put(`/users/profile`, profileForm);
             toast.success('Profile updated successfully');
             setEditingProfile(false);
         } catch (error) {
@@ -162,7 +157,7 @@ const UserDashboard = () => {
         }
         try {
             setLoading(true);
-            await axios.put(`${apiUrl}/users/change-password`, passwordForm, authConfig);
+            await API.put(`/users/change-password`, passwordForm);
             toast.success('Password changed successfully');
             setPasswordForm({ current: '', new: '', confirm: '' });
         } catch (error) {
@@ -181,7 +176,7 @@ const UserDashboard = () => {
 
         try {
             setLoading(true);
-            const { data } = await axios.post(`${apiUrl}/users/upload-avatar`, formData, {
+            const { data } = await API.post(`/users/upload-avatar`, formData, {
                 headers: {
                     Authorization: `Bearer ${user?.token}`,
                     'Content-Type': 'multipart/form-data'
@@ -201,7 +196,7 @@ const UserDashboard = () => {
         if (!window.confirm('Are you sure you want to cancel this booking?')) return;
         try {
             setLoading(true);
-            await axios.put(`${apiUrl}/bookings/${bookingId}/cancel`, {}, authConfig);
+            await API.put(`/bookings/${bookingId}/cancel`, {});
             toast.success('Booking cancelled successfully');
             fetchAllData();
         } catch (error) {
@@ -214,7 +209,7 @@ const UserDashboard = () => {
     // Wishlist Functions
     const handleToggleWishlist = async (roomId) => {
         try {
-            await axios.post(`${apiUrl}/users/wishlist/${roomId}`, {}, authConfig);
+            await API.put(`/users/wishlist/${roomId}`, {});
             fetchAllData();
             toast.success('Wishlist updated');
         } catch (error) {
@@ -232,10 +227,17 @@ const UserDashboard = () => {
             toast.error('Please write a review');
             return;
         }
+        
+        const booking = bookings.find(b => b._id === bookingId);
+        if (!booking) {
+            toast.error('Booking not found');
+            return;
+        }
+        
         try {
             setLoading(true);
-            await axios.post(`${apiUrl}/reviews`, {
-                bookingId,
+            await API.post(`/reviews`, {
+                room: booking.room._id,
                 rating: reviewForm.rating,
                 comment: reviewForm.comment
             }, authConfig);
@@ -254,7 +256,7 @@ const UserDashboard = () => {
         if (!window.confirm('Delete this review?')) return;
         try {
             setLoading(true);
-            await axios.delete(`${apiUrl}/reviews/${reviewId}`, authConfig);
+            await API.delete(`/reviews/${reviewId}`);
             toast.success('Review deleted');
             fetchAllData();
         } catch (error) {
@@ -267,7 +269,7 @@ const UserDashboard = () => {
     // Notification Functions
     const handleClearNotifications = async () => {
         try {
-            await axios.delete(`${apiUrl}/notifications`, authConfig);
+            await API.delete(`/notifications`);
             setNotifications([]);
             toast.success('Notifications cleared');
         } catch (error) {

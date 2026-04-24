@@ -8,10 +8,10 @@ const Footer = () => {
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-12 mb-16">
                     <div className="col-span-1 md:col-span-1">
                         <Link to="/" className="text-2xl font-serif font-bold tracking-[0.2em] text-charcoal mb-6 block">
-                            GRAND HORIZON
+                            Vezhambal
                         </Link>
                         <p className="text-charcoal/70 leading-loose">
-                            Experience the pinnacle of luxury and serenity at Grand Horizon. Your sanctuary of elegance and unmatched hospitality.
+                            Experience the pinnacle of luxury and serenity at Vezhambal. Your sanctuary of elegance and unmatched hospitality.
                         </p>
                     </div>
 
@@ -38,7 +38,7 @@ const Footer = () => {
                             </li>
                             <li className="flex items-center gap-3">
                                 <Mail size={18} className="text-charcoal" />
-                                reservations@grandhorizon.com
+                                reservations@vezhambal.com
                             </li>
                         </ul>
                     </div>
@@ -60,7 +60,7 @@ const Footer = () => {
                 </div>
 
                 <div className="pt-10 border-t border-slate-200/60 text-center text-charcoal/50 text-sm tracking-widest uppercase">
-                    &copy; {new Date().getFullYear()} Grand Horizon Luxury Resort. All rights reserved.
+                    &copy; {new Date().getFullYear()} Vezhambal Luxury Resort. All rights reserved.
                 </div>
             </div>
         </footer>

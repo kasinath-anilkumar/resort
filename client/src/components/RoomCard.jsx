@@ -23,10 +23,10 @@ const RoomCard = ({ room }) => {
                 initial={{ opacity: 0, y: 30 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.6 }}
-                className="rounded overflow-hidden bg-white shadow transition-all duration-500"
+                className="rounded overflow-hidden bg-white shadow transition-all duration-500 h-[350px] md:h-[400px] flex flex-col"
             >
                 {/* Image */}
-                <div className="relative h-[220px] overflow-hidden">
+                <div className="relative h-[180px] md:h-[220px] overflow-hidden">
                     <img
                         src={imageUrl}
                         alt={room.name}
@@ -50,7 +50,7 @@ const RoomCard = ({ room }) => {
                 </div>
 
                 {/* Content BELOW image (important UX fix) */}
-                <div className="p-5">
+                <div className="p-5 flex-1 flex flex-col justify-between">
                     <div className="flex justify-between items-center mb-2">
                         <span className="text-xs uppercase tracking-wider text-slate-500">
                             {room.type}

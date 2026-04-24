@@ -82,4 +82,37 @@ const getAllReviews = async (req, res) => {
     }
 };
 
-module.exports = { createReview, getRoomReviews, approveReview, getAllReviews };
+// @desc    Get user's reviews
+// @route   GET /api/reviews/my
+// @access  Private
+const getMyReviews = async (req, res) => {
+    try {
+        const reviews = await Review.find({ user: req.user._id }).populate('room', 'name images');
+        res.json(reviews);
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+// @desc    Delete review
+// @route   DELETE /api/reviews/:id
+// @access  Private
+const deleteReview = async (req, res) => {
+    try {
+        const review = await Review.findOne({ 
+            _id: req.params.id, 
+            user: req.user._id 
+        });
+        
+        if (!review) {
+            return res.status(404).json({ message: 'Review not found' });
+        }
+
+        await review.deleteOne();
+        res.json({ message: 'Review deleted' });
+    } catch (error) {
+        res.status(500).json({ message: error.message });
+    }
+};
+
+module.exports = { createReview, getRoomReviews, approveReview, getAllReviews, getMyReviews, deleteReview };
